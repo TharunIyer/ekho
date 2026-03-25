@@ -1,0 +1,1273 @@
+/* ================================================================
+   Ekho — Zerodha-inspired minimal PWA stylesheet
+   Light mode only. Blue accent on white. No emoji icons.
+   ================================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Surfaces */
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-hover: #f1f3f5;
+
+  /* Borders */
+  --border: #e0e0e0;
+  --border-light: #eeeeee;
+
+  /* Typography */
+  --text: #212121;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+
+  /* Accent — Zerodha blue */
+  --accent: #387ed1;
+  --accent-hover: #2962ff;
+  --accent-light: rgba(56, 126, 209, 0.08);
+
+  /* Semantic */
+  --danger: #d32f2f;
+  --danger-light: rgba(211, 47, 47, 0.06);
+  --warning: #e65100;
+  --warning-light: rgba(230, 81, 0, 0.06);
+  --success: #2e7d32;
+  --success-light: rgba(46, 125, 50, 0.06);
+
+  /* Section accent colors */
+  --section-blue: #387ed1;
+  --section-green: #2e7d32;
+  --section-orange: #e65100;
+  --section-purple: #5e35b1;
+  --section-red: #d32f2f;
+  --section-teal: #00796b;
+
+  /* Layout */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Radii */
+  --radius: 4px;
+  --radius-sm: 3px;
+  --radius-lg: 6px;
+
+  /* Motion — minimal */
+  --duration: 0.2s;
+  --ease: ease;
+}
+
+/* ================================================================
+   BASE
+   ================================================================ */
+html {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  overflow-x: hidden;
+}
+
+/* ================================================================
+   UTILITY
+   ================================================================ */
+.hidden {
+  display: none !important;
+}
+
+/* ================================================================
+   APP SHELL
+   ================================================================ */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  padding-bottom: calc(32px + var(--safe-bottom));
+  padding-left: calc(24px + var(--safe-left));
+  padding-right: calc(24px + var(--safe-right));
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ================================================================
+   LOGIN PAGE
+   ================================================================ */
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  background: var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.tagline {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 40px;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#login-form input {
+  text-align: center;
+  font-size: 15px;
+  padding: 12px 16px;
+}
+
+#login-form button {
+  margin-top: 4px;
+}
+
+/* ================================================================
+   INPUTS
+   ================================================================ */
+input, textarea, select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  width: 100%;
+  outline: none;
+  transition: border-color var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.6;
+}
+
+input[type="date"] {
+  color: var(--text);
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border-radius: 3px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ================================================================
+   BUTTONS
+   ================================================================ */
+button, .btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease),
+              opacity var(--duration) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  min-height: 48px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+}
+
+button:hover, .btn:hover {
+  background: var(--accent-hover);
+}
+
+button:active, .btn:active {
+  opacity: 0.9;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button.secondary:hover {
+  background: var(--surface-hover);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--accent);
+  padding: 8px 12px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+button.ghost:hover {
+  background: var(--accent-light);
+}
+
+button.danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  padding: 8px 12px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+button.danger-ghost:hover {
+  background: var(--danger-light);
+}
+
+button.small {
+  padding: 8px 14px;
+  font-size: 13px;
+  min-height: 36px;
+}
+
+button.icon-btn {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  font-size: 14px;
+}
+
+/* ================================================================
+   ERRORS
+   ================================================================ */
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* ================================================================
+   HEADER
+   ================================================================ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  position: relative;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ================================================================
+   NOTIFICATION DOT
+   ================================================================ */
+.notify-dot {
+  position: absolute;
+  top: -2px;
+  right: -16px;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* ================================================================
+   HOME TILES
+   ================================================================ */
+.home-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.home-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-tile:hover {
+  background: var(--surface-hover);
+}
+
+.home-tile:active {
+  opacity: 0.9;
+}
+
+.home-tile-count {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.home-tile-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+}
+
+.home-tile-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.home-greeting {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 20px;
+  letter-spacing: -0.3px;
+}
+
+.home-section {
+  margin-top: 28px;
+}
+
+.home-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.home-section-link {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.home-section-link:hover {
+  text-decoration: underline;
+}
+
+/* ================================================================
+   SEARCH
+   ================================================================ */
+.search-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 14px;
+  width: 100%;
+  transition: border-color var(--duration) var(--ease),
+              box-shadow var(--duration) var(--ease);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* ================================================================
+   TAG FILTER BAR
+   ================================================================ */
+.tag-filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tag-filter-bar::-webkit-scrollbar { display: none; }
+
+.tag-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--duration) var(--ease);
+  min-height: 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag-chip.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* ================================================================
+   MEETING CARDS
+   ================================================================ */
+.meeting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.meeting-card {
+  background: var(--surface);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.meeting-card:hover {
+  background: var(--surface-hover);
+}
+
+.meeting-card:active {
+  background: #eee;
+}
+
+.meeting-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.meeting-card .meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.4;
+}
+
+.meeting-card .meta .separator {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.meeting-card .processing-label {
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+/* ================================================================
+   TAG BADGES
+   ================================================================ */
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  margin-right: 4px;
+  margin-bottom: 2px;
+}
+
+/* ================================================================
+   SECTIONS (Meeting Detail) — left border accent instead of emoji
+   ================================================================ */
+.section {
+  margin-bottom: 28px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+.section-header.blue { border-left-color: var(--section-blue); }
+.section-header.green { border-left-color: var(--section-green); }
+.section-header.orange { border-left-color: var(--section-orange); }
+.section-header.purple { border-left-color: var(--section-purple); }
+.section-header.red { border-left-color: var(--section-red); }
+.section-header.teal { border-left-color: var(--section-teal); }
+
+.section h2 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.section-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+
+.section-content p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.section-content ul {
+  list-style: none;
+  padding: 0;
+}
+
+.section-content li {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text);
+}
+
+.section-content li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.section-content li:first-child {
+  padding-top: 0;
+}
+
+/* ================================================================
+   ATTENDEES
+   ================================================================ */
+.attendee-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attendee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 12px 6px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.attendee-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   TODOS / ACTION ITEMS
+   ================================================================ */
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--border-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  transition: background var(--duration) var(--ease);
+  min-height: 48px;
+}
+
+.todo-item:hover {
+  background: var(--surface-hover);
+}
+
+.todo-item.done {
+  opacity: 0.5;
+}
+
+.todo-item.done .todo-desc {
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+}
+
+.todo-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-desc {
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.todo-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.todo-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.priority-high { color: var(--danger); font-weight: 600; }
+.priority-medium { color: var(--warning); font-weight: 500; }
+.priority-low { color: var(--text-tertiary); font-weight: 400; }
+
+/* ================================================================
+   REMINDER BELL
+   ================================================================ */
+.remind-bell {
+  background: none;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 32px;
+  min-width: 32px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  transition: all var(--duration) var(--ease);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remind-bell:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-light);
+}
+
+.remind-bell.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-light);
+}
+
+/* ================================================================
+   REMINDER PICKER
+   ================================================================ */
+.reminder-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+.reminder-picker-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  min-width: 220px;
+  z-index: 201;
+}
+
+/* ================================================================
+   PAGE TITLE
+   ================================================================ */
+.page-title-bar {
+  margin-bottom: 24px;
+}
+
+.page-title-bar h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.page-title-bar .page-date {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.page-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* ================================================================
+   BACK LINK
+   ================================================================ */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 48px;
+  padding: 8px 0;
+}
+
+.back:hover {
+  opacity: 0.7;
+}
+
+/* ================================================================
+   EDIT FORM
+   ================================================================ */
+.edit-group {
+  margin-bottom: 20px;
+}
+
+.edit-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.edit-todo {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 8px;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.edit-todo:focus-within {
+  border-color: var(--accent);
+}
+
+.edit-todo .edit-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.edit-todo .edit-row:last-child {
+  margin-bottom: 0;
+}
+
+.edit-todo input {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* ================================================================
+   LOADING & SPINNER
+   ================================================================ */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Skeleton loading */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 0%, #e0e0e0 50%, #f0f0f0 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  height: 64px;
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.skeleton-line {
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+/* ================================================================
+   EMPTY STATE — text only, no large icons
+   ================================================================ */
+.empty {
+  text-align: center;
+  padding: 64px 24px;
+}
+
+.empty h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.empty p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 24px;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+}
+
+/* ================================================================
+   INSTALL BANNER
+   ================================================================ */
+.install-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ================================================================
+   BUTTON GROUP
+   ================================================================ */
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.btn-group button {
+  flex: 1;
+}
+
+/* ================================================================
+   MODAL OVERLAY
+   ================================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  animation: fadeIn 0.15s ease both;
+}
+
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  max-width: 400px;
+  width: 100%;
+  animation: fadeIn 0.15s ease both;
+}
+
+.modal-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ================================================================
+   PROCESSING OVERLAY
+   ================================================================ */
+.processing-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease both;
+}
+
+.processing-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  max-width: 300px;
+  width: 85%;
+}
+
+.processing-card .spinner {
+  margin: 0 auto 16px;
+}
+
+.processing-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.processing-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ================================================================
+   PROCESSING STATUS ON CARDS
+   ================================================================ */
+.processing-card-status {
+  opacity: 0.6;
+  cursor: default !important;
+}
+
+.failed-card-status .meta {
+  color: var(--danger);
+}
+
+/* ================================================================
+   SHARED BRANDING
+   ================================================================ */
+.shared-branding {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.shared-logo {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ================================================================
+   ANIMATIONS — minimal, just fade
+   ================================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease both;
+}
+
+/* ================================================================
+   TODO LINKS ROW
+   ================================================================ */
+.todo-links {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.todo-links a {
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.todo-links a:hover {
+  text-decoration: underline;
+}
+
+/* ================================================================
+   TAB BAR
+   ================================================================ */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  flex: 1;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 40px;
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+}
+
+.tab-btn:last-child {
+  border-right: none;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tab-btn:not(.active):hover {
+  background: var(--surface-hover);
+}
+
+/* ================================================================
+   BULK SELECTED STATE
+   ================================================================ */
+.todo-item.bulk-selected {
+  background: var(--accent-light);
+}
+
+/* ================================================================
+   COLLAPSIBLE TOGGLE
+   ================================================================ */
+.toggle-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.toggle-btn:hover {
+  background: var(--surface-hover);
+}
+
+/* ================================================================
+   FLOATING ACTION BUTTON
+   ================================================================ */
+.fab {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 300;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  transition: background var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fab:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.fab:active {
+  opacity: 0.9;
+}
+
+/* ================================================================
+   BULK ACTIONS BAR
+   ================================================================ */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.bulk-bar button {
+  min-height: 32px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 480px) {
+  .app {
+    padding: 12px 16px;
+    padding-bottom: calc(24px + var(--safe-bottom));
+    padding-left: calc(16px + var(--safe-left));
+    padding-right: calc(16px + var(--safe-right));
+  }
+
+  .home-tile-count {
+    font-size: 28px;
+  }
+
+  .home-tile {
+    padding: 20px 16px;
+    min-height: 100px;
+  }
+}

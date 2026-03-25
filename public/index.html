@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#f8f9fa">
+  <title>Ekho</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card fade-in">
+      <h1 class="logo">Ekho</h1>
+      <p class="tagline">Your meetings, distilled.</p>
+      <form id="login-form">
+        <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" required>
+        <button type="submit">Continue</button>
+        <p id="login-error" class="error hidden"></p>
+      </form>
+    </div>
+  </div>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const pw = document.getElementById('password').value;
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw }),
+          credentials: 'same-origin',
+        });
+        if (res.ok) {
+          window.location.href = '/app.html';
+        } else {
+          errEl.textContent = 'Incorrect password';
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Continue';
+        }
+      } catch {
+        errEl.textContent = 'Unable to connect';
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Continue';
+      }
+    });
+  </script>
+</body>
+</html>
