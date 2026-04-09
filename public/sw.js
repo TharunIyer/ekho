@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ekho-v21';
+const CACHE_NAME = 'ekho-v26';
 const SHELL = ['/app.html', '/css/style.css', '/js/app.js'];
 
 self.addEventListener('install', (e) => {

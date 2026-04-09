@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "ekho-db"
-database_id = "your-database-id-here"  # Run: wrangler d1 create ekho-db
+database_id = "d58e8541-74c3-4050-b3a2-f7b6f1cc7440"
 
 [triggers]
 crons = ["0 6 * * *"]

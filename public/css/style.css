@@ -194,9 +194,11 @@ input[type="date"] {
 }
 
 input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
+  -webkit-appearance: checkbox;
+  appearance: checkbox;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
   border-radius: 3px;
   accent-color: var(--accent);
   cursor: pointer;
@@ -328,20 +330,44 @@ button.icon-btn {
 }
 
 /* ================================================================
-   NOTIFICATION DOT
+   NOTIFICATION BELL
    ================================================================ */
-.notify-dot {
+.notify-bell {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  transition: background var(--duration) var(--ease);
+}
+
+.notify-bell:hover {
+  background: var(--accent-light);
+}
+
+.notify-bell-icon {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.notify-badge {
   position: absolute;
-  top: -2px;
-  right: -16px;
+  top: 4px;
+  right: 2px;
   background: var(--danger);
   color: white;
   font-size: 10px;
   font-weight: 700;
-  min-width: 16px;
-  height: 16px;
-  border-radius: 8px;
-  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 4px;
@@ -1076,6 +1102,64 @@ button.icon-btn {
 
 .failed-card-status .meta {
   color: var(--danger);
+}
+
+.stuck-card {
+  border-left: 3px solid var(--warning, #e6a817) !important;
+  opacity: 1 !important;
+  cursor: default !important;
+}
+
+.stuck-card h3 {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.btn-small {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.btn-small:hover {
+  background: var(--surface-hover);
+}
+
+.btn-retry {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-retry:hover {
+  background: var(--accent-hover);
+}
+
+.btn-delete-stuck {
+  color: var(--danger, #d32f2f);
+  border-color: var(--danger, #d32f2f);
+}
+
+.btn-delete-stuck:hover {
+  background: rgba(211, 47, 47, 0.06);
+}
+
+.btn-refresh-check {
+  color: var(--text-secondary);
+}
+
+.btn-cancel {
+  color: var(--danger, #d32f2f);
+  border-color: var(--danger, #d32f2f);
+}
+
+.btn-cancel:hover {
+  background: rgba(211, 47, 47, 0.06);
 }
 
 /* ================================================================

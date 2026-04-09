@@ -2,6 +2,29 @@
 
 const app = document.getElementById('app');
 
+const PROCESSING_STUCK_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+
+function isStuckProcessing(meeting) {
+  const ts = meeting.created_at || meeting.meeting_date;
+  if (!ts) return true; // no timestamp at all — treat as stuck
+  // D1 datetime format: "YYYY-MM-DD HH:MM:SS" or date-only "YYYY-MM-DD"
+  const parsed = ts.includes('T') ? new Date(ts) : new Date(ts.replace(' ', 'T') + 'Z');
+  const elapsed = Date.now() - parsed.getTime();
+  return elapsed > PROCESSING_STUCK_THRESHOLD_MS;
+}
+
+function timeSince(dateStr) {
+  if (!dateStr) return '';
+  const parsed = dateStr.includes('T') ? new Date(dateStr) : new Date(dateStr.replace(' ', 'T') + 'Z');
+  const seconds = Math.floor((Date.now() - parsed.getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
 const TEMPLATE_NAMES = {
   general: 'General',
   sales_call: 'Sales Call',
@@ -26,6 +49,45 @@ async function api(path, opts = {}) {
     throw new Error(err.error || 'Request failed');
   }
   return res.json();
+}
+
+// --- Stuck meeting actions ---
+async function retryStuckMeeting(meetingId) {
+  if (!confirm('Retry processing this meeting? The current attempt will be replaced.')) return;
+  try {
+    const m = await api(`/meetings/${meetingId}`);
+    if (!m || !m.raw_transcript) { alert('No transcript available to retry.'); return; }
+    const transcript = m.raw_transcript;
+    const meetingDate = m.meeting_date;
+    await api(`/meetings/${meetingId}`, { method: 'DELETE' });
+    await api('/meetings', {
+      method: 'POST',
+      body: JSON.stringify({ transcript, meeting_date: meetingDate }),
+    });
+    render();
+  } catch (err) {
+    alert('Retry failed: ' + err.message);
+  }
+}
+
+async function cancelProcessingMeeting(meetingId) {
+  if (!confirm('Cancel processing and delete this meeting?')) return;
+  try {
+    await api(`/meetings/${meetingId}`, { method: 'DELETE' });
+    render();
+  } catch (err) {
+    alert('Cancel failed: ' + err.message);
+  }
+}
+
+async function deleteStuckMeeting(meetingId) {
+  if (!confirm('Delete this meeting? This cannot be undone.')) return;
+  try {
+    await api(`/meetings/${meetingId}`, { method: 'DELETE' });
+    render();
+  } catch (err) {
+    alert('Delete failed: ' + err.message);
+  }
 }
 
 // --- Router ---
@@ -78,8 +140,12 @@ async function renderHome() {
   app.innerHTML = `
     <div class="fade-in">
       <div class="header">
-        <h1 style="position:relative;">Ekho <span id="notify-dot" class="notify-dot hidden"></span></h1>
+        <h1>Ekho</h1>
         <div class="header-actions">
+          <button class="notify-bell hidden" id="notify-bell" onclick="navigate('/todos/due-today');sessionStorage.setItem('ekho-notif-seen','1');this.classList.add('hidden');">
+            <span class="notify-bell-icon">&#9882;</span>
+            <span class="notify-badge" id="notify-badge"></span>
+          </button>
           <button class="ghost" id="logout-btn">Sign out</button>
         </div>
       </div>
@@ -116,8 +182,10 @@ async function renderHome() {
 
     // Recent meetings (last 3)
     const recent = allMeetings.filter(m => m.status !== 'processing' && m.status !== 'failed').slice(0, 3);
-    // Processing meetings
+    // Processing meetings — split into active vs stuck
     const processing = allMeetings.filter(m => m.status === 'processing');
+    const activeProcessing = processing.filter(m => !isStuckProcessing(m));
+    const stuckProcessing = processing.filter(m => isStuckProcessing(m));
 
     const content = document.getElementById('home-content');
     content.innerHTML = `
@@ -137,14 +205,34 @@ async function renderHome() {
           </div>
         </div>
 
-        ${processing.length > 0 ? `
+        ${activeProcessing.length > 0 ? `
           <div class="home-section">
             <div class="home-section-header">Processing</div>
             <div class="meeting-list">
-              ${processing.map(m => `
-                <div class="meeting-card" style="opacity:0.6;">
+              ${activeProcessing.map(m => `
+                <div class="meeting-card processing-card-status">
                   <h3 class="processing-label">Processing transcript...</h3>
-                  <div class="meta"><span>${formatDate(m.meeting_date)}</span></div>
+                  <div class="meta"><span>${formatDate(m.meeting_date)}</span> <span class="separator"></span> <span>Started ${timeSince(m.created_at)}</span></div>
+                  <div style="margin-top:10px;">
+                    <button class="btn-small btn-cancel" onclick="event.stopPropagation(); cancelProcessingMeeting(${m.id})">Cancel</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
+
+        ${stuckProcessing.length > 0 ? `
+          <div class="home-section">
+            <div class="home-section-header">Needs Attention</div>
+            <div class="meeting-list">
+              ${stuckProcessing.map(m => `
+                <div class="meeting-card stuck-card">
+                  <h3 style="color:var(--text-secondary);">Processing seems stuck</h3>
+                  <div class="meta"><span>${formatDate(m.meeting_date)}</span> <span class="separator"></span> <span>Started ${timeSince(m.created_at)}</span></div>
+                  <div style="margin-top:10px;display:flex;gap:8px;">
+                    <button class="btn-small btn-retry" onclick="event.stopPropagation(); retryStuckMeeting(${m.id})">Retry</button>
+                    <button class="btn-small btn-delete-stuck" onclick="event.stopPropagation(); deleteStuckMeeting(${m.id})">Delete</button>
+                    <button class="btn-small btn-refresh-check" onclick="event.stopPropagation(); render()">Check Again</button>
+                  </div>
                 </div>`).join('')}
             </div>
           </div>` : ''}
@@ -198,10 +286,14 @@ async function renderHome() {
         </div>
       </div>`;
 
-    // Poll for processing meetings
-    if (processing.length > 0 && !window._pollingHome) {
+    // Poll only for actively processing meetings (not stuck ones)
+    if (activeProcessing.length > 0 && !window._pollingHome) {
       window._pollingHome = true;
-      setTimeout(() => { window._pollingHome = false; if (getRoute() === '/home' || getRoute() === '/') render(); }, 3000);
+      // Exponential backoff: 3s, 6s, 12s, ... up to 30s
+      window._homePollInterval = Math.min((window._homePollInterval || 1500) * 2, 30000);
+      setTimeout(() => { window._pollingHome = false; if (getRoute() === '/home' || getRoute() === '/') render(); }, window._homePollInterval);
+    } else if (activeProcessing.length === 0) {
+      window._homePollInterval = 0;
     }
 
     checkReminders();
@@ -212,13 +304,23 @@ async function renderHome() {
 
 async function checkReminders() {
   try {
+    // Reset seen flag at start of each new day
+    const today = new Date().toISOString().split('T')[0];
+    const seenDate = sessionStorage.getItem('ekho-notif-date');
+    if (seenDate !== today) {
+      sessionStorage.removeItem('ekho-notif-seen');
+      sessionStorage.setItem('ekho-notif-date', today);
+    }
+
+    // Don't show if already tapped this session
+    if (sessionStorage.getItem('ekho-notif-seen')) return;
+
     const dueTodos = await api('/todos/due-today');
-    const dot = document.getElementById('notify-dot');
-    if (dot && dueTodos && dueTodos.length > 0) {
-      dot.classList.remove('hidden');
-      dot.textContent = dueTodos.length;
-      dot.style.cursor = 'pointer';
-      dot.onclick = () => navigate('/todos/due-today');
+    const bell = document.getElementById('notify-bell');
+    const badge = document.getElementById('notify-badge');
+    if (bell && badge && dueTodos && dueTodos.length > 0) {
+      bell.classList.remove('hidden');
+      badge.textContent = dueTodos.length;
     }
   } catch { /* ignore */ }
 }
@@ -311,28 +413,39 @@ function renderMeetingList(meetings) {
     return;
   }
 
-  const hasProcessing = meetings.some(m => m.status === 'processing');
-  if (hasProcessing && !window._pollingMeetings) {
+  const hasActiveProcessing = meetings.some(m => m.status === 'processing' && !isStuckProcessing(m));
+  if (hasActiveProcessing && !window._pollingMeetings) {
     window._pollingMeetings = true;
-    setTimeout(() => { window._pollingMeetings = false; if (getRoute() === '/meetings') render(); }, 3000);
+    window._meetingsPollInterval = Math.min((window._meetingsPollInterval || 1500) * 2, 30000);
+    setTimeout(() => { window._pollingMeetings = false; if (getRoute() === '/meetings') render(); }, window._meetingsPollInterval);
+  } else if (!hasActiveProcessing) {
+    window._meetingsPollInterval = 0;
   }
 
   listEl.innerHTML = `<div class="meeting-list fade-in">${meetings.map(m => {
     const isProcessing = m.status === 'processing';
+    const isStuck = isProcessing && isStuckProcessing(m);
     const isFailed = m.status === 'failed';
     const attendees = (m.attendees || []).slice(0, 3).join(', ');
     const extra = (m.attendees || []).length > 3 ? ` +${(m.attendees || []).length - 3}` : '';
     const tags = (m.tags || []).map(t => `<span class="tag-badge">${esc(t)}</span>`).join('');
     const templateLabel = m.template && m.template !== 'general' ? (TEMPLATE_NAMES[m.template] || m.template) : '';
     return `
-      <div class="meeting-card ${isProcessing ? 'processing-card-status' : ''} ${isFailed ? 'failed-card-status' : ''}" onclick="${isProcessing ? '' : `navigate('/meeting/${m.id}')`}" ${isProcessing ? 'style="cursor:default;"' : ''}>
-        <h3>${m.pinned ? '<span style="color:var(--accent);font-size:11px;font-weight:500;margin-right:6px;">PINNED</span>' : ''}${isProcessing ? 'Processing transcript...' : esc(m.title)}</h3>
+      <div class="meeting-card ${isProcessing && !isStuck ? 'processing-card-status' : ''} ${isStuck ? 'stuck-card' : ''} ${isFailed ? 'failed-card-status' : ''}" onclick="${isProcessing ? '' : `navigate('/meeting/${m.id}')`}" ${isProcessing ? 'style="cursor:default;"' : ''}>
+        <h3>${m.pinned ? '<span style="color:var(--accent);font-size:11px;font-weight:500;margin-right:6px;">PINNED</span>' : ''}${isStuck ? 'Processing seems stuck' : isProcessing ? 'Processing transcript...' : esc(m.title)}</h3>
         ${isFailed ? `<div class="meta"><span style="color:var(--danger);">Processing failed</span></div>` : `
         <div class="meta">
           <span>${formatDate(m.meeting_date)}${m.meeting_time ? ' ' + esc(m.meeting_time) : ''}</span>
+          ${isProcessing && m.created_at ? `<span class="separator"></span><span>Started ${timeSince(m.created_at)}</span>` : ''}
           ${attendees ? `<span class="separator"></span><span>${esc(attendees)}${extra}</span>` : ''}
           ${templateLabel ? `<span class="separator"></span><span>${esc(templateLabel)}</span>` : ''}
         </div>`}
+        ${isStuck ? `<div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn-small btn-retry" onclick="event.stopPropagation(); retryStuckMeeting(${m.id})">Retry</button>
+          <button class="btn-small btn-delete-stuck" onclick="event.stopPropagation(); deleteStuckMeeting(${m.id})">Delete</button>
+        </div>` : isProcessing ? `<div style="margin-top:10px;">
+          <button class="btn-small btn-cancel" onclick="event.stopPropagation(); cancelProcessingMeeting(${m.id})">Cancel</button>
+        </div>` : ''}
         ${tags ? `<div style="margin-top:8px;">${tags}</div>` : ''}
       </div>`;
   }).join('')}</div>`;
@@ -509,14 +622,12 @@ function renderNew() {
       </form>
 
       <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border);">
-        <h2 style="font-size:16px;font-weight:600;margin-bottom:16px;">Quick add a task</h2>
+        <h2 style="font-size:16px;font-weight:600;margin-bottom:4px;">Quick tasks from chat</h2>
+        <p style="font-size:13px;color:var(--text-tertiary);margin-bottom:12px;">Paste a chat or message thread. AI will extract tasks and assignees.</p>
         <form id="quick-todo-form" style="display:flex;flex-direction:column;gap:10px;">
-          <input type="text" id="quick-desc" placeholder="What needs to be done?" required>
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="quick-assignee" placeholder="Assignee" style="flex:1;">
-            <input type="date" id="quick-deadline" style="flex:1;">
-          </div>
-          <button type="submit" class="secondary" style="width:100%;">Add task</button>
+          <textarea id="quick-chat" placeholder="Paste chat messages here..." style="min-height:120px;" required></textarea>
+          <button type="submit" class="secondary" style="width:100%;">Extract tasks</button>
+          <p id="quick-error" class="error hidden"></p>
         </form>
       </div>
     </div>`;
@@ -550,24 +661,28 @@ function renderNew() {
 
   document.getElementById('quick-todo-form').onsubmit = async (e) => {
     e.preventDefault();
-    const desc = document.getElementById('quick-desc').value.trim();
-    if (!desc) return;
-    const assignee = document.getElementById('quick-assignee').value.trim() || undefined;
-    const deadline = document.getElementById('quick-deadline').value || undefined;
+    const chat = document.getElementById('quick-chat').value.trim();
+    if (!chat) return;
+    const btn = e.target.querySelector('button');
+    const errEl = document.getElementById('quick-error');
+    btn.disabled = true;
+    btn.textContent = 'Extracting...';
+    errEl.classList.add('hidden');
 
     try {
-      await api('/quick-todo', {
+      // Use the meeting transcript processor with todo_extraction template
+      await api('/meetings', {
         method: 'POST',
-        body: JSON.stringify({ description: desc, assignee, deadline }),
+        body: JSON.stringify({ transcript: chat, meeting_date: today }),
       });
-      document.getElementById('quick-desc').value = '';
-      document.getElementById('quick-assignee').value = '';
-      document.getElementById('quick-deadline').value = '';
-      const btn = e.target.querySelector('button');
-      btn.textContent = 'Added!';
-      setTimeout(() => { btn.textContent = 'Add task'; }, 1200);
+      document.getElementById('quick-chat').value = '';
+      btn.textContent = 'Done! Tasks extracted.';
+      setTimeout(() => { btn.textContent = 'Extract tasks'; btn.disabled = false; }, 1500);
     } catch (err) {
-      alert(err.message);
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Extract tasks';
     }
   };
 }
@@ -1076,13 +1191,14 @@ function todoItemHtml(t) {
   return `
     <div class="todo-item ${t.is_done ? 'done' : ''}">
       <input type="checkbox" ${t.is_done ? 'checked' : ''} onchange="toggleTodo(${t.id}, this.checked)">
-      <div class="todo-content">
+      <div class="todo-content" ${t.meeting_id ? `onclick="navigate('/meeting/${t.meeting_id}')" style="cursor:pointer;"` : ''}>
         <div class="todo-desc">${esc(t.description)}</div>
         <div class="todo-meta">
           ${t.priority && t.priority !== 'medium' ? `<span class="todo-meta-item ${priorityClass}">${priorityLabel}</span>` : ''}
           ${t.assignee ? `<span class="todo-meta-item">${esc(t.assignee)}</span>` : ''}
           ${t.deadline ? `<span class="todo-meta-item">${formatDate(t.deadline)}</span>` : ''}
           ${hasReminder ? `<span class="todo-meta-item" style="color:var(--accent);font-weight:500;">Reminder: ${formatDate(t.remind_on)}</span>` : ''}
+          ${t.meeting_title ? `<span class="todo-meta-item" style="color:var(--text-tertiary);">${esc(t.meeting_title)}</span>` : ''}
         </div>
       </div>
       ${!t.is_done ? `<button class="${bellClass}" title="${bellTitle}" onclick="openReminderPicker(event, ${t.id}, '${t.remind_on || ''}', '${t.deadline || ''}')">R</button>` : ''}
@@ -1166,8 +1282,8 @@ window.copyToClipboard = (text) => {
 };
 
 // --- Utils ---
-function esc(s) { return s ? s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : ''; }
-function escAttr(s) { return s ? s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''; }
+function esc(s) { if (!s) return ''; s = typeof s === 'string' ? s : String(s); return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s) { if (!s) return ''; s = typeof s === 'string' ? s : String(s); return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function formatDate(d) { if (!d) return ''; return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
 
 function showInstallBanner() {
